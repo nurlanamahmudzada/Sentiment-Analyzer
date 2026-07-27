@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Sentiment Comparison</title>
+    <style>
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #121212; 
+        color: #e0e0e0;
+        margin: 0;
+        padding: 0;
+    }
+
+    .container {
+        max-width: 800px;
+        margin: 60px auto;
+        background: #1e1e1e; 
+        padding: 30px;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+
+    h1 {
+        text-align: center;
+        margin-bottom: 25px;
+        font-weight: 600;
+        color: #ffffff;
+    }
+
+    textarea {
+        width: 100%;
+        height: 140px;
+        padding: 15px;
+        border-radius: 10px;
+        background-color: #2c2c2c;
+        border: 1px solid #3d3d3d;
+        color: #ffffff;
+        font-size: 16px;
+        resize: none;
+        outline: none;
+        box-sizing: border-box;
+    }
+
+    textarea:focus {
+        border-color: #4a90e2;
+        box-shadow: 0 0 8px rgba(74, 144, 226, 0.3);
+    }
+
+    button {
+        margin-top: 20px;
+        width: 100%;
+        padding: 14px;
+        border: none;
+        border-radius: 10px;
+        background-color: #4a90e2;
+        color: white;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    button:hover {
+        background-color: #357abd;
+        transform: translateY(-1px);
+    }
+
+    .results {
+        margin-top: 30px;
+        display: flex;
+        gap: 20px;
+    }
+
+    .card {
+        flex: 1;
+        background: #252525;
+        padding: 20px;
+        border-radius: 12px;
+        border: 1px solid #333;
+        transition: transform 0.2s ease;
+    }
+
+    .card:hover {
+        transform: scale(1.02);
+    }
+
+    .card h3 {
+        margin-top: 0;
+        margin-bottom: 12px;
+        color: #bbbbbb;
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .score {
+        font-size: 22px;
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+
+    .positive {
+        color: #00e676;
+        text-shadow: 0 0 10px rgba(0, 230, 118, 0.2);
+    }
+
+    .negative {
+        color: #ff5252;
+        text-shadow: 0 0 10px rgba(255, 82, 82, 0.2);
+    }
+
+    #rnnResult, #lstmResult {
+        color: #999;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Sentiment Analyzer</h1>
+
+    <textarea id="reviewText" placeholder="Write your movie review here..."></textarea>
+    <button onclick="analyzeSentiment()">Analyze Sentiment</button>
+
+    <div class="results">
+        <div class="card">
+            <h3>Simple RNN</h3>
+            <div id="rnnResult">Waiting for input...</div>
+        </div>
+
+        <div class="card">
+            <h3>LSTM</h3>
+            <div id="lstmResult">Waiting for input...</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function analyzeSentiment() {
+        const text = document.getElementById("reviewText").value;
+
+        const response = await fetch("/predict", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ text: text })
+        });
+
+        const data = await response.json();
+
+        updateResult("rnnResult", data.rnn_result);
+        updateResult("lstmResult", data.lstm_result);
+    }
+
+    function updateResult(elementId, result) {
+        const element = document.getElementById(elementId);
+        const labelClass = result.label === "Positive" ? "positive" : "negative";
+
+        element.innerHTML = `
+            <div class="score ${labelClass}">${result.label}</div>
+            <div>Confidence: ${result.score}</div>
+        `;
+    }
+</script>
+
+</body>
+</html>
